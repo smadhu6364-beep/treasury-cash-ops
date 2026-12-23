@@ -37,7 +37,8 @@ WHERE l.ledger_id NOT IN (SELECT ledger_id FROM m_exact UNION SELECT ledger_id F
 CREATE OR REPLACE TABLE matches AS
 SELECT * FROM m_exact UNION ALL SELECT * FROM m_timing UNION ALL SELECT * FROM m_amount;
 
--- Final result: ledger side, then bank-only side
+-- Final result: ledger side, then bank-only side.
+-- Row order is set by the caller (src/reconcile.py RECON_ORDER) with full tie-breakers.
 CREATE OR REPLACE TABLE recon AS
 SELECT l.ledger_id, m.bank_id, l.account_id, l.value_date, l.amount, l.reference,
        COALESCE(m.status, 'MISSING_IN_BANK') AS status, m.amount_diff, m.day_diff
